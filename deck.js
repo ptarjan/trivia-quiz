@@ -1,5 +1,95 @@
 const CARDS = [
 {
+"s": "Your misses",
+"q": "Tita's tears fall into the wedding cake batter and all the guests weep. Novel?",
+"a": "Like Water for Chocolate",
+"h": "Water hot enough for making chocolate = about to boil over, like Tita"
+},
+{
+"s": "Your misses",
+"q": "Mexican author of Like Water for Chocolate?",
+"a": "Laura Esquivel",
+"h": "Each chapter opens with a recipe",
+"alt": [
+"Esquivel"
+]
+},
+{
+"s": "Your misses",
+"q": "Chichikov travels Russia buying serfs who have died. Novel?",
+"a": "Dead Souls",
+"h": "Serfs were counted as \"souls\", so dead serfs = Dead Souls"
+},
+{
+"s": "Your misses",
+"q": "Russian author of \"The Nose\" and \"The Overcoat\"?",
+"a": "Nikolai Gogol",
+"h": "Also Dead Souls and The Government Inspector",
+"alt": [
+"Gogol"
+]
+},
+{
+"s": "Your misses",
+"q": "Novelist whose father's cousin was the Chilean president overthrown in 1973?",
+"a": "Isabel Allende",
+"h": "President Salvador Allende. Same surname, same country",
+"alt": [
+"Allende"
+]
+},
+{
+"s": "Your misses",
+"q": "Her memoir Paula was written for her daughter, who was in a coma. Author?",
+"a": "Isabel Allende",
+"h": "Allende: House of the Spirits, Eva Luna, Paula",
+"alt": [
+"Allende"
+]
+},
+{
+"s": "Your misses",
+"q": "Squire Allworthy finds a baby in his bed; the boy grows up to love Sophia Western. Novel?",
+"a": "Tom Jones",
+"h": "Fielding's foundling shares a name with the \"It's Not Unusual\" singer"
+},
+{
+"s": "Your misses",
+"q": "Studio boss Monroe Stahr is the hero of which unfinished Fitzgerald novel?",
+"a": "The Last Tycoon",
+"h": "His last novel, about a movie tycoon: The Last Tycoon",
+"alt": [
+"Tycoon"
+]
+},
+{
+"s": "Your misses",
+"q": "Which animal completes these Updike titles: ___, Run; ___ Redux; ___ Is Rich; ___ at Rest?",
+"a": "Rabbit",
+"h": "Harry \"Rabbit\" Angstrom. Two of the four won Pulitzers",
+"alt": [
+"Rabbit Angstrom"
+]
+},
+{
+"s": "Your misses",
+"q": "Author of The Witches of Eastwick and the Rabbit novels?",
+"a": "John Updike",
+"h": "Updike = Rabbit and witches",
+"alt": [
+"Updike"
+]
+},
+{
+"s": "Your misses",
+"q": "Ice-nine freezes the world's water in Cat's Cradle. Author?",
+"a": "Kurt Vonnegut",
+"h": "Vonnegut: Cat's Cradle, Slaughterhouse-Five, Breakfast of Champions",
+"alt": [
+"Vonnegut"
+]
+},
+{
 "s": "Warm-up",
 "q": "Billy Pilgrim comes \"unstuck in time\". Author?",
 "a": "Kurt Vonnegut",
