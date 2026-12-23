@@ -27,14 +27,24 @@ function pick(cards, st, last) {
   const fresh = cards.find(c => !st.c[c.q]);
   return fresh || seen.sort((x, y) => st.c[x.q].due - st.c[y.q].due)[0];
 }
-function grade(st, card, ok) {
+function grade(st, card, ok, said) {
   const old = st.c[card.q], box = ok ? Math.min((old ? old.box : 0) + 1, GAP.length - 1) : 0;
-  return {n: st.n + 1, right: st.right + (ok ? 1 : 0), c: {...st.c, [card.q]: {box, due: st.n + 1 + GAP[box]}}};
+  return {n: st.n + 1, right: st.right + (ok ? 1 : 0), c: {...st.c, [card.q]: {
+    box, due: st.n + 1 + GAP[box], missed: ((old && old.missed) || 0) + (ok ? 0 : 1), said: ok ? (old && old.said) || '' : said || '',
+  }}};
 }
-if (typeof module !== 'undefined') module.exports = {norm, right, pick, grade};
+// Plain text of every card missed so far, to paste into a chat.
+function report(cards, st) {
+  const miss = cards.filter(c => st.c[c.q] && (st.c[c.q].missed || st.c[c.q].box === 0));
+  return [`Trivia quiz: ${st.right} right of ${st.n}, ${miss.length} cards missed`, ...miss.map(c => {
+    const r = st.c[c.q];
+    return `- ${c.a}: ${r.said ? `said "${r.said}"` : 'no answer'}, missed ${r.missed || 1}x, ${r.box ? 'right since' : 'still missing'}`;
+  })].join('\n');
+}
+if (typeof module !== 'undefined') module.exports = {norm, right, pick, grade, report};
 else {
   const $ = id => document.getElementById(id), KEY = 'trivia1';
-  let st = {n: 0, right: 0, c: {}}, before, card, ok;
+  let st = {n: 0, right: 0, c: {}}, before, card, ok, said;
   try { st = JSON.parse(localStorage.getItem(KEY)) || st; } catch (e) { /* start fresh */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* private mode */ } };
   const score = () => { $('score').textContent = `${st.right} right of ${st.n}`; };
@@ -44,19 +54,27 @@ else {
     $('f').hidden = false; $('done').hidden = true; score(); $('in').focus();
   }
   function paint() {
-    st = grade(before, card, ok); save(); score();
+    st = grade(before, card, ok, said); save(); score();
     $('res').className = ok ? 'ok' : 'no'; $('v').textContent = ok ? '✅ Right' : '❌ The answer is';
     $('flip').textContent = ok ? 'Count as missed' : 'I was right';
   }
   function answer(v) {
-    before = st; ok = v; paint();
+    before = st; ok = v; said = $('in').value.trim(); paint();
     $('a').textContent = card.a; $('h').textContent = card.h;
     $('f').hidden = true; $('done').hidden = false;
   }
   $('f').onsubmit = e => { e.preventDefault(); if ($('in').value.trim()) answer(right($('in').value, card)); };
-  $('pass').onclick = () => answer(false);
+  $('pass').onclick = () => { $('in').value = ''; answer(false); };
   $('flip').onclick = () => { ok = !ok; paint(); };
   $('next').onclick = show;
+  const copy = document.createElement('button');
+  copy.textContent = 'Copy my results'; copy.style.marginTop = '28px';
+  copy.onclick = async () => {
+    const text = report(CARDS, st);
+    try { await navigator.clipboard.writeText(text); copy.textContent = 'Copied. Paste it in our chat'; } catch (e) { prompt('Copy this:', text); }
+    setTimeout(() => { copy.textContent = 'Copy my results'; }, 4000);
+  };
+  document.querySelector('main').append(copy);
   show();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('worker.js');
 }
