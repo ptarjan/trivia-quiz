@@ -76,5 +76,11 @@ else {
   };
   document.querySelector('main').append(copy);
   show();
+  // A home-screen app resumes without reloading, so pick up new cards when it comes back between answers.
+  let left = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) left = Date.now();
+    else if (left && Date.now() - left > 60000 && navigator.onLine && !$('f').hidden && !$('in').value) location.reload();
+  });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('worker.js');
 }
