@@ -58,5 +58,5 @@ else {
   $('flip').onclick = () => { ok = !ok; paint(); };
   $('next').onclick = show;
   show();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('worker.js');
 }

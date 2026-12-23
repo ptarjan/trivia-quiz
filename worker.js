@@ -1,5 +1,5 @@
 // Saved copy first, so it opens with no signal; a fresh copy is fetched for next time.
-const NAME = 'trivia', FILES = ['./', 'index.html', 'quiz.js', 'cards.js', 'manifest.json', 'icon.png'];
+const NAME = 'trivia', FILES = ['./', 'index.html', 'main.js', 'deck.js', 'app.json', 'badge.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
