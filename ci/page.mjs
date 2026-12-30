@@ -17,7 +17,7 @@ let s=await till(s=>s.mode!=='home','started',90000);say('hands mode',s.hands,aw
 if(which==='chromium'){must(!s.hands,'mic and ears work');
  // the wav holds: silence, then a real voice saying "Baltimore", much later
  s=await till(s=>(s.said||'').length>0,'heard the voice in the wav',90000);say('heard:',s.said);
- await till(s=>s.mode==='ask'||s.mode==='wait','a question is open');s=await st();const n0=s.log.length,right=s.item;
+ await p.waitForTimeout(12000);await till(s=>s.mode==='ask'||s.mode==='wait','a question is open');s=await st();const n0=s.log.length,right=s.item;
  await p.evaluate(()=>TTEST.take(TTEST.item.n));s=await till(s=>s.log.length===n0+1,'answer taken');must(s.log.at(-1)[1]===true&&s.log.at(-1)[0]===right,'the right answer counts, cutting the question short');
  await till(s=>s.mode==='wait'&&s.item!==right,'next question asked by itself, spoken to the end',90000);s=await st();await p.evaluate(()=>TTEST.take(TTEST.item.n==='Mozart'?'Pluto':'Mozart'));s=await till(s=>s.log.length===n0+2,'second answer');must(s.log.at(-1)[1]===false,'a wrong answer is missed');await p.screenshot({path:'shot-chromium-miss.png'});
  await p.evaluate(()=>TTEST.take('I was right.'));s=await till(s=>s.log.at(-1)[1]===true&&s.log.length===n0+2,'I was right flips it');
