@@ -1,5 +1,5 @@
 // The ears, off the main thread: Silero finds where someone speaks, Moonshine turns that into words. Nothing leaves the phone.
-let heardAs = null, spoke = [];
+let heardAs = null, spoke = [], free = 0, want = null;
 let ort, vad, enc, dec, vocab, state, ctxTail, on = false, chain = Promise.resolve();
 const RATE = 16000, FRAME = 512, END = 0.85, PRE = 0.35, MAXS = 14;
 const f32 = (d, s) => new ort.Tensor('float32', d, s);
@@ -29,13 +29,13 @@ export async function words(audio) {
   for (let i = 0; i < audio.length; i++) x[pad + i] = audio[i] * g;
   const h = (await enc.run({input_values: f32(x, [1, x.length])})).last_hidden_state;
   heardAs = h; const past = none();
-  let id = 1; const ids = [], most = Math.min(80, Math.ceil(audio.length / RATE * 7) + 6);
+  free = 0; let id = 1; const ids = [], most = Math.min(80, Math.ceil(audio.length / RATE * 7) + 6);
   for (let n = 0; n < most; n++) {
     const r = await dec.run({input_ids: new ort.Tensor('int64', BigInt64Array.from([BigInt(id)]), [1, 1]), encoder_hidden_states: h, use_cache_branch: new ort.Tensor('bool', [n > 0], [1]), ...past});
     const L = r.logits.data; id = 0; for (let i = 1; i < 32000; i++) if (L[i] > L[id]) id = i;
     if (id === 2 && !ids.length) { id = 3; for (let i = 3; i < 32000; i++) if (L[i] > L[id]) id = i; } // a short word is a word
     if (id === 2) break;
-    ids.push(id);
+    ids.push(id); let z = 0; for (let i = 0; i < 32768; i++) z += Math.exp(L[i] - L[id]); free -= Math.log(z);
     for (const k in past) if (!n || k.includes('decoder')) past[k] = r[k.replace('past_key_values', 'present')];
   }
   spoke = ids; return text(ids);
@@ -51,6 +51,15 @@ export async function fit(lists) {
   }
   return out;
 }
+// The expected answer against the free reading: how much less likely it is, per word piece. The lists hold each name plain, after
+// "um", after "I think" and before "maybe".
+export async function judge(said, k) {
+  const as = /^\W*(um|i'?m|un|ur|am)/i.test(said) ? [0, 1] : /^\W*i think/i.test(said) ? [0, 2] : /may\W?be/i.test(said) ? [0, 3] : [0];
+  const lists = k.flatMap(f => as.map(t => f[t])), free0 = free, v = await fit(lists);
+  let b = 0; v.forEach((y, i) => { if (y > v[b]) b = i; });
+  return {lost: free0 - v[b], size: lists[b].length};
+}
+export const setWant = w => { want = w; };
 export const lastIds = () => spoke;
 // Feed 16 kHz sound in any sizes; `tell` gets {start} when a voice begins and {said, from, to} (seconds of sound fed) after it ends.
 export function listener(tell) {
@@ -70,8 +79,9 @@ export function listener(tell) {
           const a = new Float32Array(buf.length * FRAME); buf.forEach((b, j) => a.set(b, j * FRAME));
           const to = at - quiet, keep = a.subarray(0, Math.max(FRAME, a.length - Math.max(0, quiet - 0.3) * RATE | 0));
           live = false; loud = 0; buf = []; tell({busy: true});
-          let said = ''; try { said = await words(keep); } catch (e) { tell({error: String(e)}); }
-          tell({said, from, to}); reset();
+          let said = '', near = null; const w = want;
+          try { said = await words(keep); if (said && w) near = await judge(said, w.k); } catch (e) { tell({error: String(e)}); }
+          tell({said, from, to, near, n: w && w.n}); reset();
         }
       }
     }
@@ -89,6 +99,7 @@ if (typeof WorkerGlobalScope !== 'undefined') {
         await setup(lib, m.files); await words(new Float32Array(RATE)); feed = listener(x => postMessage(x)); postMessage({ready: true});
       } catch (err) { postMessage({fail: String(err && err.message || err)}); }
     } else if (m.pcm && on && feed) chain = chain.then(() => feed(m.pcm)).catch(err => postMessage({error: String(err)}));
+    else if (m.want !== undefined) want = m.want;
     else if (m.fresh) chain = chain.then(() => { feed = listener(x => postMessage(x)); reset(); });
   };
 }

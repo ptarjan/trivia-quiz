@@ -104,7 +104,7 @@
     const w = new Worker('hear.js', {type: 'module'});
     await new Promise((ok, no) => { const t = setTimeout(() => no(new Error('the listener took too long to start')), 60000);
       w.onmessage = e => { if (e.data.ready) { clearTimeout(t); ok(); } if (e.data.fail) { clearTimeout(t); no(new Error(e.data.fail)); } }; w.onerror = e => { clearTimeout(t); no(new Error(e.message || 'the listener did not start')); };
-      w.postMessage({lib: new URL('big/' + f.lib, location.href).href, glue: new URL('big/' + f.glue, location.href).href, files}); });
+      w.postMessage({lib: new URL('big/' + f.lib, location.href).href, glue: new URL('big/' + f.glue, location.href).href, files}, [files.wasm, files.vad, files.enc, files.dec].map(x => x.buffer)); });
     w.onerror = null; w.onmessage = e => onEar(e.data); ears = w; earsOk = true; fed = 0;
   }
   function onEar(m) {
@@ -113,7 +113,7 @@
     if (m.error) return log('ear', m.error);
     if (m.said === undefined) return;
     voiceOn = false; $('card').classList.remove('voice'); idle = 0;
-    log('heard', JSON.stringify(m.said), mode); if (m.said) take(m.said, when(m.from), when(m.to));
+    log('heard', JSON.stringify(m.said), mode, m.near ? `lost ${m.near.lost.toFixed(1)} of ${m.near.size}` : ''); if (/[a-z0-9]/i.test(m.said)) take(m.said, when(m.from), when(m.to), m.near && item && m.n === item.n ? m.near : null);
   }
   // Its own voice coming back through the mic: most of the words were being said at that moment.
   function echo(said, from, to) {
@@ -122,7 +122,7 @@
     const hit = w.filter(x => near.some(y => x === y || (x.length > 3 && same(x, y) > 0.75))).length;
     return hit / w.length >= 0.6;
   }
-  function take(said, from, to) {
+  function take(said, from, to, near) {
     if (mode === 'home') return;
     const cmd = command(said), own = echo(said, from, to);
     if (mode === 'pause') { if (['resume', 'next', 'repeat'].includes(cmd)) { $('said').textContent = `Heard: ${said}`; resume(); } return; }
@@ -132,9 +132,10 @@
       $('said').textContent = `Heard: ${said}`;
       if (cmd && !(right && cmd !== 'idk')) return act(cmd, said, from);
       if (right) return grade(true, said);
+      const other = D.all.some(o => o !== item && heard(said, o).score >= 0.88);
+      if (near && typeof soundsRight === 'function' && !own && !other && soundsRight(near)) return grade(true, said);
       const whole = (partial + ' ' + said).trim();
       if (partial && marked(whole, item, D.all)) return grade(true, whole);
-      const other = D.all.some(o => o !== item && heard(said, o).score >= 0.88);
       if (mode === 'ask' && !other) return; // talk over the question that is no answer: let it finish
       const w = plain(said).split(' '), cut = /\b(hold on|wait|um|uh|er|like|the|a|is it|with|its|maybe|not)$/.test(plain(said)), dunno = /\b(dont know|no idea|dont remember|no clue)\b/.test(plain(said));
       if (dunno && !other) return grade(false, '');
@@ -173,7 +174,7 @@
   }
   async function ask(lead) {
     const n = FLOW.now(st); if (!n) return round();
-    item = FLOW.find(D, n); partial = ''; mode = 'ask'; after = null; idle = 0; const q = FLOW.clue(st, item); askedAt = performance.now();
+    item = FLOW.find(D, n); partial = ''; mode = 'ask'; after = null; idle = 0; if (ears) ears.postMessage({want: {n, k: item.k}}); const q = FLOW.clue(st, item); askedAt = performance.now();
     show(st.open.kind === 'lesson' ? 'From this lesson' : 'Refresher', q, '', hands ? '' : 'hear');
     if (hands) buttons(['Show the answer', reveal, 'go']); else buttons(["I don't know", () => grade(false, '')]);
     if (await say([...lead, q]) && mode === 'ask') { mode = 'wait'; idle = 0; }
