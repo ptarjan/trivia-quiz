@@ -5,7 +5,7 @@ const NUM = {22: 'twenty two', 5: 'five', 3: 'three', 4: 'four', 2: 'two'};
 const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/['’.]/g, '')
   .replace(/\b(\d+)\b/g, n => NUM[n] || n).replace(/[^a-z0-9]+/g, ' ').trim();
 const SMALL = new Set('the a an of and in is it its uh um er oh so i think maybe that thats was to say said lets go with im going probably like be would for by on no yeah yes hmm well okay ok guess'.split(' '));
-const words = s => plain(s).split(' ').filter(w => w && !SMALL.has(w));
+const words = s => plain(s).replace(/\bmay be\b/g, ' ').split(' ').filter(w => w && !SMALL.has(w));
 // A rough sound key: spelling differences that do not change how a word sounds fall away.
 function sound(w) {
   return w.replace(/ /g, '').replace(/^(kn|gn|pn)/, 'n').replace(/^wr/, 'r').replace(/^x/, 's').replace(/tch/g, 'x')
