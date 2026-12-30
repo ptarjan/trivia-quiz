@@ -124,7 +124,7 @@
   }
   function take(said, from, to, near) {
     if (mode === 'home') return;
-    const cmd = command(said), own = echo(said, from, to);
+    let cmd = command(said); if (cmd === 'resume' && mode !== 'pause') cmd = ''; const own = echo(said, from, to);
     if (mode === 'pause') { if (['resume', 'next', 'repeat'].includes(cmd)) { $('said').textContent = `Heard: ${said}`; resume(); } return; }
     if (mode === 'ask' || mode === 'wait') {
       const right = item && marked(said, item, D.all), clueHas = item && marked(FLOW.clue(st, item), item, D.all);
