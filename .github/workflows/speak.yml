@@ -1,5 +1,5 @@
 name: speak
-on: {push: {branches: [voice], paths: ['ci/lines.json','ci/speak.py','ci/say.json','.github/workflows/speak.yml']}}
+on: {push: {branches: [main], paths: ['ci/lines.json','ci/speak.py','ci/say.json','.github/workflows/speak.yml']}}
 jobs:
   speak:
     runs-on: ubuntu-latest
