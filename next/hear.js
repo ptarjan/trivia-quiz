@@ -71,7 +71,7 @@ if (typeof WorkerGlobalScope !== 'undefined') {
     if (m.files) {
       try {
         const o = await import(m.lib); const lib = o.default && o.default.InferenceSession ? o.default : o;
-        lib.env.wasm.numThreads = 1; lib.env.wasm.wasmBinary = m.files.wasm; lib.env.logLevel = 'error';
+        lib.env.wasm.numThreads = 1; lib.env.wasm.wasmBinary = m.files.wasm; lib.env.wasm.wasmPaths = {mjs: m.glue}; lib.env.logLevel = 'error';
         await setup(lib, m.files); await words(new Float32Array(RATE)); feed = listener(x => postMessage(x)); postMessage({ready: true});
       } catch (err) { postMessage({fail: String(err && err.message || err)}); }
     } else if (m.pcm && on && feed) chain = chain.then(() => feed(m.pcm)).catch(err => postMessage({error: String(err)}));

@@ -1,7 +1,7 @@
 // The page's own ears and marking on the test voices.
 import fs from 'node:fs'; import {createRequire} from 'node:module'; import path from 'node:path';
 const req=createRequire(import.meta.url), P=path.resolve('next'); const man=JSON.parse(fs.readFileSync(P+'/voice.json')); const {marked,command}=req(P+'/mark.js');
-const ort=await import(P+'/big/'+man.ears.lib); const o=ort.default?.InferenceSession?ort.default:ort; o.env.wasm.numThreads=1; o.env.wasm.wasmBinary=fs.readFileSync(P+'/big/'+man.ears.wasm);
+const ort=await import(P+'/big/'+man.ears.lib); const o=ort.default?.InferenceSession?ort.default:ort; o.env.wasm.numThreads=1; o.env.wasm.wasmPaths={mjs:'file://'+P+'/big/'+man.ears.glue}; o.env.wasm.wasmBinary=fs.readFileSync(P+'/big/'+man.ears.wasm);
 fs.copyFileSync(P+'/hear.js','hear.mjs'); const H=await import(path.resolve('hear.mjs')); const g=n=>new Uint8Array(fs.readFileSync(P+'/big/'+man.ears[n]));
 await H.setup(o,{vad:g('vad'),enc:g('enc'),dec:g('dec'),vocab:JSON.parse(fs.readFileSync(P+'/big/'+man.ears.vocab))});
 const D=man.deck,all=D.pool.concat(...D.lessons.map(l=>l.items)); const L=JSON.parse(fs.readFileSync('wav/list.json')); const sum={},ms=[]; let wrong=0,cmds=0;

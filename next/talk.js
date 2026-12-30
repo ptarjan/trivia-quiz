@@ -104,7 +104,7 @@
     const w = new Worker('hear.js', {type: 'module'});
     await new Promise((ok, no) => { const t = setTimeout(() => no(new Error('the listener took too long to start')), 60000);
       w.onmessage = e => { if (e.data.ready) { clearTimeout(t); ok(); } if (e.data.fail) { clearTimeout(t); no(new Error(e.data.fail)); } }; w.onerror = e => { clearTimeout(t); no(new Error(e.message || 'the listener did not start')); };
-      w.postMessage({lib: new URL('big/' + f.lib, location.href).href, files}); });
+      w.postMessage({lib: new URL('big/' + f.lib, location.href).href, glue: new URL('big/' + f.glue, location.href).href, files}); });
     w.onerror = null; w.onmessage = e => onEar(e.data); ears = w; earsOk = true; fed = 0;
   }
   function onEar(m) {

@@ -13,7 +13,7 @@ cut='dec-';await p.goto(url);await p.waitForSelector('#state.ok',{timeout:120000
 await p.screenshot({path:`shot-${which}-ready.png`});const seen=hits.filter(h=>h.includes('/big/')).length;say('big requests',seen);
 await p.waitForTimeout(1500);srv.closeAllConnections();await new Promise(k=>srv.close(k));if(which==='chromium')await c.setOffline(true);
 await p.reload();await p.waitForSelector('#state.ok',{timeout:30000});must(true,'opens with the server gone');await p.click('#start');
-let s=await till(s=>s.mode!=='home','started',90000);say('hands mode',s.hands);
+let s=await till(s=>s.mode!=='home','started',90000);say('hands mode',s.hands,await p.evaluate(()=>TLOG.join(' ; ')));
 if(which==='chromium'){must(!s.hands,'mic and ears work');
  // the wav holds: silence, then a real voice saying "Baltimore", much later
  s=await till(s=>(s.said||'').length>0,'heard the voice in the wav',90000);say('heard:',s.said);
@@ -26,6 +26,6 @@ if(which==='chromium'){must(!s.hands,'mic and ears work');
  s=await st();await p.evaluate(()=>{const q=TTEST.spoken.at(-1);TTEST.take(q.text)});await p.waitForTimeout(300);must((await st()).log.length===s.log.length,'its own voice is ignored');
 }else{must(s.hands,'no mic here: buttons mode');await till(s=>s.mode==='ask'||s.mode==='wait','question asked');await p.click('#b1');await till(s=>s.mode==='judge','answer shown');await p.screenshot({path:'shot-webkit-hands.png'});await p.click('#b2');await till(s=>s.log.length===1&&s.log[0][1]===true,'Right counts')
  // the ears themselves in WebKit
- const r=await p.evaluate(async()=>{const m=(await STORE.good()),f=m.ears,get=async n=>new Uint8Array(await(await STORE.blob(n)).arrayBuffer());const files={wasm:await get(f.wasm),vad:await get(f.vad),enc:await get(f.enc),dec:await get(f.dec),vocab:JSON.parse(new TextDecoder().decode(await get(f.vocab)))};const w=new Worker('hear.js',{type:'module'});return new Promise(k=>{w.onmessage=e=>k(e.data);w.onerror=e=>k({err:e.message});w.postMessage({lib:new URL('big/'+f.lib,location.href).href,files})})});must(r.ready,'the ears start in WebKit, offline: '+JSON.stringify(r))}
+ const r=await p.evaluate(async()=>{const m=(await STORE.good()),f=m.ears,get=async n=>new Uint8Array(await(await STORE.blob(n)).arrayBuffer());const files={wasm:await get(f.wasm),vad:await get(f.vad),enc:await get(f.enc),dec:await get(f.dec),vocab:JSON.parse(new TextDecoder().decode(await get(f.vocab)))};const w=new Worker('hear.js',{type:'module'});return new Promise(k=>{w.onmessage=e=>k(e.data);w.onerror=e=>k({err:e.message});w.postMessage({lib:new URL('big/'+f.lib,location.href).href,glue:new URL('big/'+f.glue,location.href).href,files})})});must(r.ready,'the ears start in WebKit, offline: '+JSON.stringify(r))}
 const before=(await st()).log.length;await p.reload();await p.waitForSelector('#state.ok');must((await p.textContent('#start'))==='Carry on','keeps its place after a reload');must((await st()).log.length===before,'keeps the results');
 await b.close();say('ALL PASSED');process.exit(0);

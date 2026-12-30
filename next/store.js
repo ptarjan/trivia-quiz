@@ -16,7 +16,7 @@ const STORE = {
     }
     const b = new Blob(parts), h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', await b.arrayBuffer()))].map(v => v.toString(16).padStart(2, '0')).join('');
     if (h !== f.sha) throw new Error(f.name + ' arrived damaged');
-    await (await STORE.big()).put(STORE.key(f), new Response(b, {headers: {'x-size': String(f.size), 'content-type': 'application/octet-stream'}}));
+    await (await STORE.big()).put(STORE.key(f), new Response(b, {headers: {'x-size': String(f.size), 'content-type': f.name.endsWith('.mjs') ? 'text/javascript' : f.name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream'}}));
   },
   async fetchAll(man, tick) {
     const all = man.files.reduce((s, f) => s + f.size, 0); const need = await STORE.missing(man);
